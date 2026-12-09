@@ -10,7 +10,7 @@ import {
   type BudgetBreach,
   type DiffResult,
 } from "./core/diff.js";
-import { SEVERITY_ORDER, type DebtRegister, type Severity } from "./core/types.js";
+import { emptyTotals, SEVERITY_ORDER, type DebtRegister, type Severity } from "./core/types.js";
 import { renderDiffMarkdown } from "./render/diff.js";
 import { renderJson } from "./render/json.js";
 import { renderMarkdown, riskLevel } from "./render/markdown.js";
@@ -131,7 +131,11 @@ async function readRegister(file: string, label: string): Promise<DebtRegister> 
   if (!Array.isArray(parsed.findings)) {
     throw new Error(`El ${label} no es un debt register válido: ${file}`);
   }
-  return parsed as DebtRegister;
+  const totals = emptyTotals();
+  for (const finding of parsed.findings) {
+    totals[finding.severity] += 1;
+  }
+  return { ...(parsed as DebtRegister), totals };
 }
 
 async function runDiff(options: DiffOptions, stdout: NodeJS.WritableStream): Promise<number> {

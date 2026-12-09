@@ -179,6 +179,34 @@ describe("run diff", () => {
     ).toBe(1);
   });
 
+  it("recalcula los totales del register y no confia en el json de entrada", async () => {
+    const root = await makeProject({
+      "debt-radar.config.json": JSON.stringify({
+        budget: { critical: 0, high: 0, medium: 0, low: 0 },
+      }),
+    });
+    const tampered = register([
+      finding({ ruleId: "a/uno", title: "Uno", file: "src/a.ts", severity: "medium" }),
+    ]);
+    const falsified = { ...tampered, totals: { critical: 0, high: 0, medium: 0, low: 0 } };
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(`${root}/base.json`, JSON.stringify(register([])));
+    await writeFile(`${root}/head.json`, JSON.stringify(falsified));
+    const silent = { write: () => true } as typeof process.stdout;
+    expect(
+      await run(
+        [
+          "diff",
+          `${root}/base.json`,
+          `${root}/head.json`,
+          "--config",
+          `${root}/debt-radar.config.json`,
+        ],
+        silent,
+      ),
+    ).toBe(1);
+  });
+
   it("falla con registros invalidos o inexistentes", async () => {
     const root = await makeProject({ "mal.json": "{ roto" });
     const silent = { write: () => true } as typeof process.stdout;
