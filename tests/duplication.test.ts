@@ -1,19 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { duplicationAnalyzer } from "../src/analyzers/duplication.js";
-import type { AnalysisContext } from "../src/core/engine.js";
-import { makeProject } from "./helpers.js";
-import { walk } from "../src/utils/fs.js";
+import { contextOf } from "./helpers.js";
 
 const DUPLICATED_BLOCK = Array.from(
   { length: 8 },
   (_, i) => `const value${i} = compute(${i} * factor);`,
 ).join("\n");
-
-async function contextOf(files: Record<string, string>): Promise<AnalysisContext> {
-  const root = await makeProject(files);
-  return { root, project: "sample", files: await walk(root) };
-}
 
 describe("duplicationAnalyzer", () => {
   it("detecta un bloque duplicado entre dos archivos", async () => {

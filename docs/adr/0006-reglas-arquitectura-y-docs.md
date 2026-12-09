@@ -10,17 +10,12 @@ Un único archivo opcional `debt-radar.config.json` en la raíz del proyecto ana
 
 ```json
 {
-  "rules": [
-    {
-      "id": "no-ui-in-core",
-      "description": "El núcleo de negocio no puede importar UI",
-      "source": "src/core/**",
-      "forbiddenImports": ["src/ui/**", "src/components/**"]
-    }
-  ],
-  "docsIgnore": ["src/analyzers/miRegla.ts"]
+  "rules": [{ "id": "…", "source": "glob", "forbiddenImports": ["glob"] }],
+  "docsIgnore": ["glob"]
 }
 ```
+
+Un ejemplo completo con reglas reales vive en el README.
 
 - `rules`: si un archivo matchea `source` y alguno de sus imports relativos resuelve a un patrón de `forbiddenImports`, se emite un Finding de severidad `high`, categoría `arquitectura`.
 - `docsIgnore`: globs de rutas que el verificador de documentación no debe reportar (ejemplos, plantillas).

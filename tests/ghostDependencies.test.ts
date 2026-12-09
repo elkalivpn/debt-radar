@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ghostDependenciesAnalyzer } from "../src/analyzers/ghostDependencies.js";
-import type { AnalysisContext } from "../src/core/engine.js";
-import { makeProject } from "./helpers.js";
-import { walk } from "../src/utils/fs.js";
-
-async function contextOf(files: Record<string, string>): Promise<AnalysisContext> {
-  const root = await makeProject(files);
-  return { root, project: "sample", files: await walk(root) };
-}
+import { contextOf } from "./helpers.js";
 
 describe("ghostDependenciesAnalyzer", () => {
   it("detecta dependencias declaradas sin uso y excluye tooling", async () => {

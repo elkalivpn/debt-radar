@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { docsConsistencyAnalyzer } from "../src/analyzers/docsConsistency.js";
-import type { AnalysisContext } from "../src/core/engine.js";
-import { makeProject } from "./helpers.js";
-import { walk } from "../src/utils/fs.js";
-
-async function contextOf(files: Record<string, string>): Promise<AnalysisContext> {
-  const root = await makeProject(files);
-  return { root, project: "sample", files: await walk(root) };
-}
+import { contextOf } from "./helpers.js";
 
 const CODE = `export function calcSum(a: number, b: number): number {
   return a + b;

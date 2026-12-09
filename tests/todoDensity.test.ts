@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { todoDensityAnalyzer } from "../src/analyzers/todoDensity.js";
-import type { AnalysisContext } from "../src/core/engine.js";
-import { makeProject } from "./helpers.js";
-import { walk } from "../src/utils/fs.js";
-
-async function contextOf(files: Record<string, string>): Promise<AnalysisContext> {
-  const root = await makeProject(files);
-  return { root, project: "sample", files: await walk(root) };
-}
+import { contextOf } from "./helpers.js";
 
 describe("todoDensityAnalyzer", () => {
   it("reporta severidad media con 5-14 marcadores", async () => {

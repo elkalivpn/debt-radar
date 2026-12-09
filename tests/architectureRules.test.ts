@@ -5,9 +5,7 @@ import {
   CONFIG_FILE,
   globToRegExp,
 } from "../src/analyzers/architectureRules.js";
-import type { AnalysisContext } from "../src/core/engine.js";
-import { makeProject } from "./helpers.js";
-import { walk } from "../src/utils/fs.js";
+import { contextOf } from "./helpers.js";
 
 const CONFIG = JSON.stringify({
   rules: [
@@ -25,11 +23,6 @@ const CONFIG = JSON.stringify({
     },
   ],
 });
-
-async function contextOf(files: Record<string, string>): Promise<AnalysisContext> {
-  const root = await makeProject(files);
-  return { root, project: "sample", files: await walk(root) };
-}
 
 describe("globToRegExp", () => {
   it("soporta ** y * sin depender de librerías externas", () => {
