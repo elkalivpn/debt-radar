@@ -1,7 +1,9 @@
 import path from "node:path";
 
 import { ghostDependenciesAnalyzer } from "../analyzers/ghostDependencies.js";
+import { architectureRulesAnalyzer } from "../analyzers/architectureRules.js";
 import { duplicationAnalyzer } from "../analyzers/duplication.js";
+import { docsConsistencyAnalyzer } from "../analyzers/docsConsistency.js";
 import { fileSizeAnalyzer } from "../analyzers/fileSize.js";
 import { todoDensityAnalyzer } from "../analyzers/todoDensity.js";
 import { weakTestsAnalyzer } from "../analyzers/weakTests.js";
@@ -21,7 +23,9 @@ export interface Analyzer {
 }
 
 export const ANALYZERS: Analyzer[] = [
+  architectureRulesAnalyzer,
   duplicationAnalyzer,
+  docsConsistencyAnalyzer,
   fileSizeAnalyzer,
   todoDensityAnalyzer,
   ghostDependenciesAnalyzer,

@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "id": "analyzers-are-pure",
+      "description": "Los analizadores no pueden depender del render ni de la CLI",
+      "source": "src/analyzers/**",
+      "forbiddenImports": ["src/render/**", "src/cli.ts"]
+    }
+  ],
+  "docsIgnore": ["src/analyzers/miRegla.ts"]
+}

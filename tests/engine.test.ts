@@ -50,6 +50,24 @@ describe("analyze", () => {
     expect(parsed.findings).toHaveLength(register.findings.length);
   });
 
+  it("aplica reglas de arquitectura declaradas en debt-radar.config.json", async () => {
+    const root = await makeProject({
+      "debt-radar.config.json": JSON.stringify({
+        rules: [
+          {
+            id: "no-ui-in-core",
+            source: "src/core/**",
+            forbiddenImports: ["src/ui/**"],
+          },
+        ],
+      }),
+      "src/core/app.ts": `import { Btn } from "../ui/Btn";\n`,
+      "src/ui/Btn.ts": `export const Btn = 1;\n`,
+    });
+    const register = await analyze(root);
+    expect(register.findings.some((f) => f.ruleId === "arquitectura/no-ui-in-core")).toBe(true);
+  });
+
   it("un proyecto limpio produce riesgo bajo", async () => {
     const root = await makeProject({
       "src/only.ts": `export const add = (a: number, b: number): number => a + b;\n`,

@@ -34,6 +34,36 @@ node dist/index.js analyze /ruta/al/proyecto --fail-on high
 | `mantenimiento/todo-acumulado` | mantenimiento | Acumulación de TODO/FIXME/HACK sin registrar                          |
 | `dependencias/fantasma`        | dependencias  | Paquetes declarados sin uso y versiones divergentes del mismo paquete |
 | `tests/sin-asserts`            | tests         | Suites que declaran tests pero no validan nada                        |
+| `arquitectura/regla-rota`      | arquitectura  | Imports que violan las reglas de capas de `debt-radar.config.json`    |
+| `documentacion/*`              | documentación | Referencias en `.md` a archivos o funciones que no existen            |
+
+## Reglas de arquitectura y verificación de docs
+
+Crea un `debt-radar.config.json` opcional en la raíz del proyecto analizado:
+
+```json
+{
+  "rules": [
+    {
+      "id": "no-ui-in-core",
+      "description": "El núcleo de negocio no puede importar UI",
+      "source": "src/core/**",
+      "forbiddenImports": ["src/ui/**", "src/components/**"]
+    },
+    {
+      "id": "no-db-in-api",
+      "description": "La API no debe acceder a DB directamente",
+      "source": "src/api/**",
+      "forbiddenImports": ["src/db/**"]
+    }
+  ],
+  "docsIgnore": ["src/analyzers/miRegla.ts"]
+}
+```
+
+- Cada violación de una regla de capas se reporta con severidad `high` y remedio propuesto.
+- `docsIgnore` excluye rutas de la verificación de documentación (ejemplos, plantillas).
+- Sin config, ambos analizadores no reportan nada.
 
 Las heurísticas son _language-agnostic_ (funcionan sobre cualquier lenguaje textual de código). El diseño acepta falsos positivos antes que falsos negativos: preferimos reportar un riesgo dudoso a silenciar uno real.
 
@@ -78,7 +108,7 @@ El CI (`.github/workflows/ci.yml`) ejecuta typecheck + lint + tests + build en c
 
 - **Fase 0 (hecha):** fundaciones, arquitectura por capas, ADRs, CI.
 - **Fase 1 (hecha):** MVP con 5 heurísticas language-agnostic y debt register md/json.
-- **Fase 2:** reglas de arquitectura declarativas por proyecto (capas, imports permitidos) y verificador de documentación vs código.
+- **Fase 2 (hecha):** reglas de arquitectura declarativas (`debt-radar.config.json`) y verificador de documentación vs código.
 - **Fase 3:** GitHub Action, comentario por PR con deuda nueva vs preexistente, presupuesto de deuda configurable.
 - **Fase 4:** plugins de reglas custom, AST por lenguaje (tree-sitter), histórico de deuda por sprint.
 

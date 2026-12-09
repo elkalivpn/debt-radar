@@ -3,7 +3,8 @@ import path from "node:path";
 
 import { TEXT_EXTENSIONS } from "./extensions.js";
 
-const IGNORED_DIRS = new Set([
+export const IGNORED_DIRS = new Set([
+  ".debt",
   "node_modules",
   ".git",
   "dist",
