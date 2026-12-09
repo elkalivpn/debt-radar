@@ -7,7 +7,7 @@
       "forbiddenImports": ["src/render/**", "src/cli.ts"]
     }
   ],
-  "docsIgnore": ["src/analyzers/miRegla.ts"],
+  "docsIgnore": ["src/analyzers/miRegla.ts", "reports/**"],
   "budget": {
     "critical": 0,
     "high": 0,
