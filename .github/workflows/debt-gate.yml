@@ -1,0 +1,54 @@
+name: Debt Gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: head
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.base_ref || github.ref }}
+          path: base
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: head/package-lock.json
+      - run: npm ci --prefix head
+      - run: npm run build --prefix head
+      - run: node head/dist/index.js analyze head --out reports/head
+      - run: node head/dist/index.js analyze base --out reports/base
+      - name: Diff deuda nueva vs. base
+        id: diff
+        run: |
+          set +e
+          node head/dist/index.js diff \
+            reports/base/debt-register.json \
+            reports/head/debt-register.json \
+            --config head/debt-radar.config.json \
+            --fail-on-new high > debt-comment.md
+          echo "exitcode=$?" >> "$GITHUB_OUTPUT"
+          cat debt-comment.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comentar en el PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr comment "${{ github.event.number }}" \
+            --repo "${{ github.repository }}" \
+            --body-file debt-comment.md
+      - name: Aplicar gate
+        if: steps.diff.outputs.exitcode != '0'
+        run: |
+          echo "Debt gate fallido: deuda nueva por encima del umbral o presupuesto excedido."
+          exit 1

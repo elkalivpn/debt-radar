@@ -2,7 +2,16 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 
 import { analyze } from "./core/engine.js";
-import { SEVERITY_ORDER, type Severity } from "./core/types.js";
+import {
+  budgetBreaches,
+  diffRegisters,
+  hasFindingAtLeast,
+  parseBudget,
+  type BudgetBreach,
+  type DiffResult,
+} from "./core/diff.js";
+import { SEVERITY_ORDER, type DebtRegister, type Severity } from "./core/types.js";
+import { renderDiffMarkdown } from "./render/diff.js";
 import { renderJson } from "./render/json.js";
 import { renderMarkdown, riskLevel } from "./render/markdown.js";
 
@@ -12,33 +21,40 @@ export interface AnalyzeOptions {
   failOn: Severity | null;
 }
 
+export interface DiffOptions {
+  baseline: string;
+  current: string;
+  failOnNew: Severity | null;
+  config: string | null;
+}
+
 export type Parsed =
   | { kind: "help" }
   | { kind: "analyze"; options: AnalyzeOptions }
+  | { kind: "diff"; options: DiffOptions }
   | { kind: "error"; message: string };
 
-export const USAGE = `Uso: debt-radar analyze <ruta> [--out <directorio>] [--fail-on <severidad>]
+export const USAGE = `Uso: debt-radar <comando> [opciones]
 
 Comandos:
-  analyze <ruta>   Analiza el proyecto en <ruta> y genera debt-register.md y .json
+  analyze <ruta>                        Analiza el proyecto en <ruta> y genera debt-register.md y .json
+  diff <baseline.json> <current.json>   Compara dos debt registers y reporta deuda nueva vs. resuelta
 
-Opciones:
+Opciones de analyze:
   --out <dir>              Directorio de salida de los informes (por defecto, la propia ruta)
   --fail-on <severidad>    Exit code 1 si existe un hallazgo de esa severidad o superior
                            (critical | high | medium | low)
+
+Opciones de diff:
+  --fail-on-new <sev>      Exit code 1 si existe deuda nueva de esa severidad o superior
+  --config <ruta>          debt-radar.config.json para validar el presupuesto de deuda
   -h, --help               Muestra esta ayuda`;
 
 function isSeverity(value: string): value is Severity {
   return value in SEVERITY_ORDER;
 }
 
-export function parseArgs(argv: string[]): Parsed {
-  if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) {
-    return { kind: "help" };
-  }
-  if (argv[0] !== "analyze") {
-    return { kind: "error", message: `Comando desconocido: ${argv[0]}` };
-  }
+function parseAnalyzeArgs(argv: string[]): Parsed {
   const target = argv[1];
   if (!target) {
     return { kind: "error", message: "Falta la ruta del proyecto a analizar" };
@@ -66,6 +82,83 @@ export function parseArgs(argv: string[]): Parsed {
   return { kind: "analyze", options: { target, out, failOn } };
 }
 
+function parseDiffArgs(argv: string[]): Parsed {
+  const baseline = argv[1];
+  const current = argv[2];
+  if (!baseline || !current) {
+    return { kind: "error", message: "diff requiere <baseline.json> <current.json>" };
+  }
+  let failOnNew: Severity | null = null;
+  let config: string | null = null;
+  for (let i = 3; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--fail-on-new") {
+      const value = argv[i + 1];
+      if (!value || !isSeverity(value)) {
+        return { kind: "error", message: "--fail-on-new requiere: critical | high | medium | low" };
+      }
+      failOnNew = value;
+      i += 1;
+    } else if (arg === "--config") {
+      const value = argv[i + 1];
+      if (!value) return { kind: "error", message: "--config requiere una ruta" };
+      config = value;
+      i += 1;
+    } else {
+      return { kind: "error", message: `Argumento desconocido: ${arg}` };
+    }
+  }
+  return { kind: "diff", options: { baseline, current, failOnNew, config } };
+}
+
+export function parseArgs(argv: string[]): Parsed {
+  if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) {
+    return { kind: "help" };
+  }
+  if (argv[0] === "analyze") return parseAnalyzeArgs(argv);
+  if (argv[0] === "diff") return parseDiffArgs(argv);
+  return { kind: "error", message: `Comando desconocido: ${argv[0]}` };
+}
+
+async function readRegister(file: string, label: string): Promise<DebtRegister> {
+  let content: string;
+  try {
+    content = await fs.readFile(file, "utf8");
+  } catch {
+    throw new Error(`No se pudo leer el ${label}: ${file}`);
+  }
+  const parsed = JSON.parse(content) as Partial<DebtRegister>;
+  if (!Array.isArray(parsed.findings)) {
+    throw new Error(`El ${label} no es un debt register válido: ${file}`);
+  }
+  return parsed as DebtRegister;
+}
+
+async function runDiff(options: DiffOptions, stdout: NodeJS.WritableStream): Promise<number> {
+  let baseline: DebtRegister;
+  let current: DebtRegister;
+  let breaches: BudgetBreach[] = [];
+  try {
+    baseline = await readRegister(options.baseline, "baseline");
+    current = await readRegister(options.current, "registro actual");
+    if (options.config) {
+      const content = await fs.readFile(options.config, "utf8");
+      const budget = parseBudget(JSON.parse(content));
+      if (budget) {
+        breaches = budgetBreaches(current.totals, budget);
+      }
+    }
+  } catch (error) {
+    stdout.write(`Error: ${error instanceof Error ? error.message : String(error)}\n`);
+    return 1;
+  }
+  const result: DiffResult = diffRegisters(baseline, current);
+  stdout.write(renderDiffMarkdown(current, result, breaches));
+  if (options.failOnNew && hasFindingAtLeast(result.newFindings, options.failOnNew)) return 1;
+  if (breaches.length > 0) return 1;
+  return 0;
+}
+
 export async function run(argv: string[], stdout = process.stdout): Promise<number> {
   const parsed = parseArgs(argv);
   if (parsed.kind === "help") {
@@ -75,6 +168,9 @@ export async function run(argv: string[], stdout = process.stdout): Promise<numb
   if (parsed.kind === "error") {
     stdout.write(`Error: ${parsed.message}\n\n${USAGE}\n`);
     return 1;
+  }
+  if (parsed.kind === "diff") {
+    return runDiff(parsed.options, stdout);
   }
   const { target, out, failOn } = parsed.options;
   const register = await analyze(target);
@@ -90,10 +186,6 @@ export async function run(argv: string[], stdout = process.stdout): Promise<numb
       `${totals.medium} medios, ${totals.low} bajos\n` +
       `Informe: ${mdPath}\nJSON: ${jsonPath}\n`,
   );
-  if (failOn) {
-    const limit = SEVERITY_ORDER[failOn];
-    const breached = register.findings.some((finding) => SEVERITY_ORDER[finding.severity] <= limit);
-    if (breached) return 1;
-  }
+  if (failOn && hasFindingAtLeast(register.findings, failOn)) return 1;
   return 0;
 }

@@ -23,6 +23,10 @@ node dist/index.js analyze /ruta/al/proyecto --out /ruta/informes
 
 # Modo gate de CI: exit code 1 si existe deuda crítica o alta
 node dist/index.js analyze /ruta/al/proyecto --fail-on high
+
+# Comparar dos debt registers (deuda nueva vs. resuelta)
+node dist/index.js diff reports/base/debt-register.json reports/head/debt-register.json \
+  --config debt-radar.config.json --fail-on-new high
 ```
 
 ## Qué detecta (MVP)
@@ -63,7 +67,12 @@ Crea un `debt-radar.config.json` opcional en la raíz del proyecto analizado:
 
 - Cada violación de una regla de capas se reporta con severidad `high` y remedio propuesto.
 - `docsIgnore` excluye rutas de la verificación de documentación (ejemplos, plantillas).
+- `budget` fija el máximo de hallazgos totales por severidad; el gate de PR falla si se excede.
 - Sin config, ambos analizadores no reportan nada.
+
+## Debt Gate en CI (Fase 3)
+
+El workflow `.github/workflows/debt-gate.yml` corre en cada pull request: analiza la rama base y el head del PR con la misma versión de la herramienta, compara los registers con `debt-radar diff` y comenta en el PR la deuda **nueva** vs. la **resuelta**. Falla solo si hay deuda nueva ≥ `high` o si el `budget` de `debt-radar.config.json` queda excedido; la deuda preexistente no bloquea.
 
 Las heurísticas son _language-agnostic_ (funcionan sobre cualquier lenguaje textual de código). El diseño acepta falsos positivos antes que falsos negativos: preferimos reportar un riesgo dudoso a silenciar uno real.
 
@@ -109,7 +118,7 @@ El CI (`.github/workflows/ci.yml`) ejecuta typecheck + lint + tests + build en c
 - **Fase 0 (hecha):** fundaciones, arquitectura por capas, ADRs, CI.
 - **Fase 1 (hecha):** MVP con 5 heurísticas language-agnostic y debt register md/json.
 - **Fase 2 (hecha):** reglas de arquitectura declarativas (`debt-radar.config.json`) y verificador de documentación vs código.
-- **Fase 3:** GitHub Action, comentario por PR con deuda nueva vs preexistente, presupuesto de deuda configurable.
+- **Fase 3 (hecha):** Debt Gate en CI: comentario por PR con deuda nueva vs preexistente (`debt-radar diff`) y presupuesto de deuda configurable (`budget`).
 - **Fase 4:** plugins de reglas custom, AST por lenguaje (tree-sitter), histórico de deuda por sprint.
 
 ## Licencia
