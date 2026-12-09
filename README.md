@@ -27,6 +27,9 @@ node dist/index.js analyze /ruta/al/proyecto --fail-on high
 # Comparar dos debt registers (deuda nueva vs. resuelta)
 node dist/index.js diff reports/base/debt-register.json reports/head/debt-register.json \
   --config debt-radar.config.json --fail-on-new high
+
+# Evolución de la deuda usando los últimos 5 reportes guardados en .debt-history/
+node dist/index.js trend /ruta/al/proyecto
 ```
 
 ## Qué detecta (MVP)
@@ -91,6 +94,29 @@ Las gramáticas (`tree-sitter`, `tree-sitter-typescript`, `tree-sitter-python`) 
 
 Límites del análisis AST: las unidades se comparan al nivel topmost (no se desciende dentro de funciones anidadas), y las copias semánticamente idénticas con divergencia intencional pueden producir falsos positivos (el remedio sugiere documentar la divergencia en un ADR).
 
+## Historial y tendencia (Fase 5)
+
+Cada `analyze` guarda un snapshot diario del debt register en `<proyecto>/.debt-history/report-YYYY-MM-DD.json`. Es opcional y silencioso: si no se puede escribir, el análisis continúa. El comando `trend` lee los últimos 5 reportes y muestra la evolución:
+
+```text
+📈 Tendencia de deuda técnica (últimos 5 reporte(s))
+
+| Fecha      | CRÍTICO | ALTO | MEDIO | BAJO | Total | Evolución           |
+|------------|---------|------|-------|------|-------|---------------------|
+| 2026-12-05 | 1       | 3    | 4     | 2    | 10    | ████████████████████ |
+| 2026-12-06 | 0       | 3    | 4     | 2    | 9     | ██████████████████   |
+| 2026-12-07 | 0       | 2    | 3     | 2    | 7     | ██████████████       |
+| 2026-12-08 | 0       | 1    | 3     | 1    | 5     | ██████████           |
+| 2026-12-09 | 0       | 0    | 2     | 1    | 3     | ██████               |
+
+- Tendencia de deuda crítica (critical+high): ▼ baja (4 → 0)
+- Velocidad de acumulación: -1.75 hallazgos/día
+- ✅ La deuda total disminuye: buen ritmo de pago.
+```
+
+- **Tendencia crítica:** compara `critical + high` entre el reporte más antiguo y el más reciente del periodo.
+- **Velocidad de acumulación:** delta de hallazgos totales por día; positivo = la deuda crece (señal para reservar sprint de pago), negativo = se está pagando.
+
 ## Debt Gate en CI (Fase 3)
 
 El workflow `.github/workflows/debt-gate.yml` corre en cada pull request: analiza la rama base y el head del PR con la misma versión de la herramienta, compara los registers con `debt-radar diff` y comenta en el PR la deuda **nueva** vs. la **resuelta**. Falla solo si hay deuda nueva ≥ `high` o si el `budget` de `debt-radar.config.json` queda excedido; la deuda preexistente no bloquea.
@@ -104,7 +130,8 @@ src/
   core/       tipos + motor (orquesta analizadores, agrega y ordena)
   analyzers/  una regla por archivo, funciones puras sobre AnalysisContext
   plugins/    plugins AST opcionales (carga dinámica, degradación silenciosa)
-  render/     debt register -> Markdown / JSON
+  render/     debt register -> Markdown / JSON / tendencia
+  history.ts  persistencia opcional de snapshots diarios en .debt-history/
   cli.ts      parseo de argumentos y salida de archivos
   index.ts    binario
 ```
@@ -142,7 +169,7 @@ El CI (`.github/workflows/ci.yml`) ejecuta typecheck + lint + tests + build en c
 - **Fase 2 (hecha):** reglas de arquitectura declarativas (`debt-radar.config.json`) y verificador de documentación vs código.
 - **Fase 3 (hecha):** Debt Gate en CI: comentario por PR con deuda nueva vs preexistente (`debt-radar diff`) y presupuesto de deuda configurable (`budget`).
 - **Fase 4 (hecha):** plugins AST opcionales con tree-sitter: duplicación semántica (TS/JS/TSX/Python) y funciones gigantes en Python; degradación silenciosa sin gramáticas.
-- **Fase 5:** histórico de deuda por sprint y más plugins AST por lenguaje.
+- **Fase 5 (hecha):** historial diario (`.debt-history/`), comando `trend` con tabla de evolución, tendencia crítica y velocidad de acumulación; empaquetado listo para `npm publish`.
 
 ## Licencia
 

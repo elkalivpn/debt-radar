@@ -11,9 +11,12 @@ import {
   type DiffResult,
 } from "./core/diff.js";
 import { emptyTotals, SEVERITY_ORDER, type DebtRegister, type Severity } from "./core/types.js";
+import { computeTrend } from "./core/trend.js";
+import { loadHistory, saveHistory } from "./history.js";
 import { renderDiffMarkdown } from "./render/diff.js";
 import { renderJson } from "./render/json.js";
 import { renderMarkdown, riskLevel } from "./render/markdown.js";
+import { renderTrend } from "./render/trend.js";
 
 export interface AnalyzeOptions {
   target: string;
@@ -28,10 +31,15 @@ export interface DiffOptions {
   config: string | null;
 }
 
+export interface TrendOptions {
+  target: string;
+}
+
 export type Parsed =
   | { kind: "help" }
   | { kind: "analyze"; options: AnalyzeOptions }
   | { kind: "diff"; options: DiffOptions }
+  | { kind: "trend"; options: TrendOptions }
   | { kind: "error"; message: string };
 
 export const USAGE = `Uso: debt-radar <comando> [opciones]
@@ -39,6 +47,8 @@ export const USAGE = `Uso: debt-radar <comando> [opciones]
 Comandos:
   analyze <ruta>                        Analiza el proyecto en <ruta> y genera debt-register.md y .json
   diff <baseline.json> <current.json>   Compara dos debt registers y reporta deuda nueva vs. resuelta
+  trend <ruta>                          Muestra la evolución de la deuda usando los últimos 5 reportes
+                                        guardados en <ruta>/.debt-history/
 
 Opciones de analyze:
   --out <dir>              Directorio de salida de los informes (por defecto, la propia ruta)
@@ -117,6 +127,11 @@ export function parseArgs(argv: string[]): Parsed {
   }
   if (argv[0] === "analyze") return parseAnalyzeArgs(argv);
   if (argv[0] === "diff") return parseDiffArgs(argv);
+  if (argv[0] === "trend") {
+    const target = argv[1];
+    if (!target) return { kind: "error", message: "Falta la ruta del proyecto" };
+    return { kind: "trend", options: { target } };
+  }
   return { kind: "error", message: `Comando desconocido: ${argv[0]}` };
 }
 
@@ -163,6 +178,18 @@ async function runDiff(options: DiffOptions, stdout: NodeJS.WritableStream): Pro
   return 0;
 }
 
+async function runTrend(options: TrendOptions, stdout: NodeJS.WritableStream): Promise<number> {
+  const points = await loadHistory(options.target, 5);
+  if (points.length === 0) {
+    stdout.write(
+      `Sin historial en ${path.join(options.target, ".debt-history")}. Ejecuta 'debt-radar analyze' primero (cada análisis guarda un reporte diario).\n`,
+    );
+    return 1;
+  }
+  stdout.write(renderTrend(computeTrend(points.map((point) => point.register))));
+  return 0;
+}
+
 export async function run(argv: string[], stdout = process.stdout): Promise<number> {
   const parsed = parseArgs(argv);
   if (parsed.kind === "help") {
@@ -176,6 +203,9 @@ export async function run(argv: string[], stdout = process.stdout): Promise<numb
   if (parsed.kind === "diff") {
     return runDiff(parsed.options, stdout);
   }
+  if (parsed.kind === "trend") {
+    return runTrend(parsed.options, stdout);
+  }
   const { target, out, failOn } = parsed.options;
   const register = await analyze(target);
   const outDir = out ?? target;
@@ -184,6 +214,12 @@ export async function run(argv: string[], stdout = process.stdout): Promise<numb
   const jsonPath = path.join(outDir, "debt-register.json");
   await fs.writeFile(mdPath, renderMarkdown(register), "utf8");
   await fs.writeFile(jsonPath, renderJson(register), "utf8");
+  const saved = await saveHistory(target, register);
+  if (!saved) {
+    stdout.write(
+      "Aviso: no se pudo guardar el historial (.debt-history); el análisis continúa sin él.\n",
+    );
+  }
   const totals = register.totals;
   stdout.write(
     `Riesgo ${riskLevel(register)}: ${totals.critical} críticos, ${totals.high} altos, ` +

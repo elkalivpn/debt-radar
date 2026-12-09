@@ -4,6 +4,18 @@
   "description": "Herramienta de comprobación de deuda técnica en proyectos construidos por agentes de IA",
   "type": "module",
   "license": "MIT",
+  "icon": "docs/debt-radar.svg",
+  "keywords": [
+    "technical-debt",
+    "ai-code",
+    "audit",
+    "tree-sitter"
+  ],
+  "files": [
+    "dist",
+    "docs/debt-radar.svg",
+    "README.md"
+  ],
   "bin": {
     "debt-radar": "dist/index.js"
   },

@@ -5,6 +5,7 @@ import { TEXT_EXTENSIONS } from "./extensions.js";
 
 export const IGNORED_DIRS = new Set([
   ".debt",
+  ".debt-history",
   "node_modules",
   ".git",
   "dist",
