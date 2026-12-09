@@ -90,6 +90,8 @@ npm install          # las gramáticas van en optionalDependencies; npm avisa si
 npm run build
 ```
 
+Tras instalar, un script `postinstall` informa si la detección semántica AST está activa y cómo activarla si no lo está.
+
 Las gramáticas (`tree-sitter`, `tree-sitter-typescript`, `tree-sitter-python`) requieren toolchain de compilación nativa (make, g++, python3). Sin ellas, la herramienta funciona exactamente igual con las heurísticas de texto: la carga de plugins es dinámica y cualquier fallo se degrada en silencio, nunca en error.
 
 Límites del análisis AST: las unidades se comparan al nivel topmost (no se desciende dentro de funciones anidadas), y las copias semánticamente idénticas con divergencia intencional pueden producir falsos positivos (el remedio sugiere documentar la divergencia en un ADR).

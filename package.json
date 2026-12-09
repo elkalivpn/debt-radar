@@ -4,6 +4,15 @@
   "description": "Herramienta de comprobación de deuda técnica en proyectos construidos por agentes de IA",
   "type": "module",
   "license": "MIT",
+  "author": "elkalivpn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elkalivpn/debt-radar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/elkalivpn/debt-radar/issues"
+  },
+  "homepage": "https://github.com/elkalivpn/debt-radar#readme",
   "icon": "docs/debt-radar.svg",
   "keywords": [
     "technical-debt",
@@ -13,6 +22,7 @@
   ],
   "files": [
     "dist",
+    "scripts/postinstall.js",
     "docs/debt-radar.svg",
     "README.md"
   ],
@@ -23,6 +33,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "postinstall": "node scripts/postinstall.js",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
