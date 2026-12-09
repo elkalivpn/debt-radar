@@ -18,6 +18,11 @@
     "test": "vitest run",
     "self-audit": "npm run build && node dist/index.js analyze src --out .debt"
   },
+  "optionalDependencies": {
+    "tree-sitter": "^0.25.1",
+    "tree-sitter-typescript": "^0.23.2",
+    "tree-sitter-python": "^0.25.0"
+  },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "@types/node": "^22.10.2",

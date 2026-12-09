@@ -9,6 +9,7 @@ Este proyecto es, a la vez, un producto y una demostración de sus propios princ
 3. `cli.ts` solo parsea argumentos, orquesta y escribe salidas. Cero lógica de detección.
 4. Cero dependencias en `dependencies` (solo `devDependencies` de tooling). Cualquier nueva dependencia requiere ADR.
 5. Todo `Finding` obligatorio: `evidence`, `whyDebt`, `impact`, `remedy`, `effort`. Un hallazgo sin remedio no se mergea.
+6. `core/` nunca importa `plugins/` estáticamente ni conoce tree-sitter: los plugins AST se cargan con import dinámico dentro de try/catch y cualquier fallo de carga o parseo se degrada en silencio (el análisis continúa sin AST, nunca con error).
 
 ## Definición de hecho
 

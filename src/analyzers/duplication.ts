@@ -25,16 +25,19 @@ export const duplicationAnalyzer: Analyzer = {
   run(ctx) {
     const windows = new Map<string, Occurrence[]>();
     for (const file of ctx.files) {
-      const normalized = file.lines.map(normalize);
-      for (let i = 0; i + WINDOW <= normalized.length; i++) {
-        const block = normalized.slice(i, i + WINDOW);
-        if (block.some((line) => line === "")) continue;
+      const substantive: Array<{ line: number; text: string }> = [];
+      file.lines.forEach((raw, index) => {
+        const normalized = normalize(raw);
+        if (normalized !== "") substantive.push({ line: index + 1, text: normalized });
+      });
+      for (let i = 0; i + WINDOW <= substantive.length; i++) {
+        const block = substantive.slice(i, i + WINDOW).map((entry) => entry.text);
         const key = createHash("sha1").update(block.join("\n")).digest("hex");
         const occurrences = windows.get(key);
         if (occurrences) {
-          occurrences.push({ file: file.path, line: i + 1 });
+          occurrences.push({ file: file.path, line: substantive[i]!.line });
         } else {
-          windows.set(key, [{ file: file.path, line: i + 1 }]);
+          windows.set(key, [{ file: file.path, line: substantive[i]!.line }]);
         }
       }
     }

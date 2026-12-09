@@ -1,11 +1,5 @@
-import { SEVERITY_ORDER, type DebtRegister, type Finding, type Severity } from "../core/types.js";
-
-const SEVERITY_LABEL: Record<Severity, string> = {
-  critical: "CRÍTICO",
-  high: "ALTO",
-  medium: "MEDIO",
-  low: "BAJO",
-};
+import { SEVERITY_ORDER, type DebtRegister, type Finding } from "../core/types.js";
+import { SEVERITY_LABEL, location } from "./shared.js";
 
 export type RiskLevel = "ALTO" | "MEDIO" | "BAJO";
 
@@ -30,12 +24,6 @@ function dominantCategory(findings: Finding[]): string {
     }
   }
   return best;
-}
-
-function location(finding: Finding): string {
-  if (!finding.file) return "—";
-  const base = `\`${finding.file}\``;
-  return finding.lines ? `${base}:${finding.lines[0]}-${finding.lines[1]}` : base;
 }
 
 function renderFinding(finding: Finding, index: number): string[] {

@@ -32,11 +32,22 @@ export const ANALYZERS: Analyzer[] = [
   weakTestsAnalyzer,
 ];
 
+async function loadAstFindings(ctx: AnalysisContext): Promise<Finding[]> {
+  try {
+    const { runAstPlugins } = await import("../plugins/registry.js");
+    return await runAstPlugins(ctx);
+  } catch {
+    return [];
+  }
+}
+
 export async function analyze(root: string): Promise<DebtRegister> {
   const absRoot = path.resolve(root);
   const files = await walk(absRoot);
   const ctx: AnalysisContext = { root: absRoot, project: path.basename(absRoot), files };
-  const findings = ANALYZERS.flatMap((analyzer) => analyzer.run(ctx)).sort(
+  const textFindings = ANALYZERS.flatMap((analyzer) => analyzer.run(ctx));
+  const astFindings = await loadAstFindings(ctx);
+  const findings = [...textFindings, ...astFindings].sort(
     (a, b) =>
       SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] ||
       a.category.localeCompare(b.category) ||

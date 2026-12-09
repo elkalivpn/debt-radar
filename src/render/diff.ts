@@ -1,18 +1,6 @@
 import type { BudgetBreach, DiffResult } from "../core/diff.js";
-import { SEVERITY_ORDER, type DebtRegister, type Finding, type Severity } from "../core/types.js";
-
-const SEVERITY_LABEL: Record<Severity, string> = {
-  critical: "CRÍTICO",
-  high: "ALTO",
-  medium: "MEDIO",
-  low: "BAJO",
-};
-
-function location(finding: Finding): string {
-  if (!finding.file) return "—";
-  const base = `\`${finding.file}\``;
-  return finding.lines ? `${base}:${finding.lines[0]}` : base;
-}
+import { SEVERITY_ORDER, type DebtRegister } from "../core/types.js";
+import { SEVERITY_LABEL, location } from "./shared.js";
 
 export function renderDiffMarkdown(
   current: DebtRegister,
