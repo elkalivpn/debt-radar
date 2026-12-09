@@ -11,7 +11,7 @@ El gate de PR compara dos registers efímeros (ADR 0007), así que no existe mem
 - Cada `debt-radar analyze` guarda el debt register completo en `<proyecto>/.debt-history/report-YYYY-MM-DD.json` (un snapshot por día; la última ejecución del día sobrescribe la anterior).
 - El guardado es **opcional y silencioso**: si el directorio no tiene permisos de escritura o cualquier error de E/S ocurre, se avisa por stdout y el análisis continúa; nunca falla el comando por el historial.
 - `.debt-history` está en `IGNORED_DIRS` del walker y en `.gitignore`: los reportes guardados nunca se analizan como código del proyecto ni se versionan.
-- `debt-radar trend <ruta>` lee los últimos 5 reportes válidos (los corruptos se descartan sin fallar) y calcula: tendencia de deuda crítica (`critical + high` entre el más antiguo y el más reciente del periodo) y velocidad de acumulación (delta de hallazgos totales por día). Presenta tabla con barras ASCII; el cálculo vive en `core/trend.ts` y la presentación en `render/trend.ts` (ADR 0002).
+- `debt-radar trend <ruta>` lee los últimos 5 reportes válidos (los corruptos se descartan sin fallar) y calcula: tendencia de deuda crítica (`critical + high` entre el más antiguo y el más reciente del periodo) y velocidad de acumulación (delta de hallazgos totales por día). Presenta tabla con barras ASCII; el cálculo vive en `src/core/trend.ts` y la presentación en `src/render/trend.ts` (ADR 0002).
 
 **Publicación:**
 
