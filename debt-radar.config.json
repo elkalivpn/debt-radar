@@ -1,4 +1,5 @@
 {
+  "agent": "claude",
   "rules": [
     {
       "id": "analyzers-are-pure",
