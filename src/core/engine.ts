@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import { ghostDependenciesAnalyzer } from "../analyzers/ghostDependencies.js";
+import { agentSpecificRulesAnalyzer } from "../analyzers/agentSpecificRules.js";
 import { architectureRulesAnalyzer } from "../analyzers/architectureRules.js";
 import { duplicationAnalyzer } from "../analyzers/duplication.js";
 import { docsConsistencyAnalyzer } from "../analyzers/docsConsistency.js";
@@ -23,6 +24,7 @@ export interface Analyzer {
 }
 
 export const ANALYZERS: Analyzer[] = [
+  agentSpecificRulesAnalyzer,
   architectureRulesAnalyzer,
   duplicationAnalyzer,
   docsConsistencyAnalyzer,
