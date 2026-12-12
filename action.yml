@@ -1,0 +1,53 @@
+name: "debt-radar"
+description: "Audita la deuda técnica de tu proyecto y falla si aparece deuda nueva por encima del umbral."
+branding:
+  icon: "radar"
+  color: "blue"
+
+inputs:
+  fail-on:
+    description: "Severidad mínima que hace fallar el step (critical | high | medium | low). Vacío = solo reporta."
+    required: false
+    default: ""
+  fail-on-new:
+    description: "Severidad mínima de deuda NUEVA (comparada contra la rama base) que hace fallar el step. Requiere github-token."
+    required: false
+    default: ""
+  github-token:
+    description: "Token para comentar en el PR la deuda nueva vs. resuelta (usa secrets.GITHUB_TOKEN)."
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Instalar debt-radar
+      shell: bash
+      run: npm install --global debt-radar@0.1.0
+
+    - name: Analizar el proyecto
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.fail-on }}" ]; then
+          debt-radar analyze . --fail-on "${{ inputs.fail-on }}"
+        else
+          debt-radar analyze .
+        fi
+
+    - name: Gate de deuda nueva (solo en pull requests)
+      shell: bash
+      if: ${{ inputs.fail-on-new != '' && github.event_name == 'pull_request' }}
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        set -e
+        git fetch --no-tags --depth=1 origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/base"
+        git worktree add ../base-worktree origin/base
+        debt-radar analyze ../base-worktree --out "$RUNNER_TEMP/reports/base"
+        debt-radar analyze . --out "$RUNNER_TEMP/reports/head"
+        if [ -f debt-radar.config.json ]; then
+          debt-radar diff "$RUNNER_TEMP/reports/base/debt-register.json" "$RUNNER_TEMP/reports/head/debt-register.json" --config debt-radar.config.json --fail-on-new "${{ inputs.fail-on-new }}" > "$RUNNER_TEMP/debt-comment.md" || exit 1
+        else
+          debt-radar diff "$RUNNER_TEMP/reports/base/debt-register.json" "$RUNNER_TEMP/reports/head/debt-register.json" --fail-on-new "${{ inputs.fail-on-new }}" > "$RUNNER_TEMP/debt-comment.md" || exit 1
+        fi
+        gh pr comment "${{ github.event.number }}" --body-file "$RUNNER_TEMP/debt-comment.md"

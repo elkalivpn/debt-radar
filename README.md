@@ -1,8 +1,37 @@
 # debt-radar
 
+[![npm version](https://img.shields.io/npm/v/debt-radar.svg)](https://www.npmjs.com/package/debt-radar)
+[![npm downloads](https://img.shields.io/npm/dm/debt-radar.svg)](https://www.npmjs.com/package/debt-radar)
+[![CI](https://github.com/elkalivpn/debt-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/elkalivpn/debt-radar/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/elkalivpn/debt-radar.svg?style=social)](https://github.com/elkalivpn/debt-radar/stargazers)
+
+**English TL;DR:** `debt-radar` audits technical debt in AI-generated codebases — in any language, with zero runtime dependencies. Every finding ships with evidence (`file:line`), why it's debt, its impact, a concrete remedy and effort. Optional tree-sitter plugins catch semantic duplication even when variables were renamed. Try it in any repo:
+
+```bash
+npx debt-radar analyze .
+```
+
+---
+
 Herramienta de comprobación de deuda técnica en proyectos construidos por agentes de IA.
 
 Analiza un repositorio local, detecta los atajos que hoy funcionan pero que mañana encarecen mantener, escalar o evolucionar el sistema, y genera un **debt register** accionable: cada hallazgo incluye evidencia (`archivo:línea`), por qué es deuda, impacto, solución propuesta y esfuerzo estimado.
+
+## Arranque rápido (30 segundos)
+
+```bash
+# Auditar cualquier proyecto, sin instalar nada
+npx debt-radar analyze /ruta/al/proyecto
+
+# Modo gate: exit 1 si hay deuda crítica o alta
+npx debt-radar analyze . --fail-on high
+
+# Evolución de la deuda en los últimos 5 análisis
+npx debt-radar trend .
+```
+
+Sin instalación global, sin dependencias de runtime, sin config obligatoria. Las gramáticas opcionales de tree-sitter (detección semántica) se instalan aparte y su ausencia nunca rompe nada.
 
 ## Instalación
 
@@ -145,6 +174,31 @@ Cada `analyze` guarda un snapshot diario del debt register en `<proyecto>/.debt-
 El workflow `.github/workflows/debt-gate.yml` corre en cada pull request: analiza la rama base y el head del PR con la misma versión de la herramienta, compara los registers con `debt-radar diff` y comenta en el PR la deuda **nueva** vs. la **resuelta**. Falla solo si hay deuda nueva ≥ `high` o si el `budget` de `debt-radar.config.json` queda excedido; la deuda preexistente no bloquea.
 
 Las heurísticas son _language-agnostic_ (funcionan sobre cualquier lenguaje textual de código). El diseño acepta falsos positivos antes que falsos negativos: preferimos reportar un riesgo dudoso a silenciar uno real.
+
+### GitHub Action (una línea en tu workflow)
+
+No necesitas mantener el workflow del gate: usa la acción del Marketplace:
+
+```yaml
+- uses: elkalivpn/debt-radar@v0.1
+  with:
+    fail-on: high
+```
+
+## Por qué debt-radar y no X
+
+| Alternativa              | Qué le falta para deuda generada por IA                                            |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| Linters / ESLint         | Evalúan estilo y bugs puntuales, no deuda estructural ni deuda nueva por PR        |
+| SonarQube / CodeClimate  | Potentes pero pesados: server, config, precio; no explican el remedio por hallazgo |
+| Análisis de dependencias | Solo ven paquetes; la deuda de IA vive en la lógica duplicada y archivos gigantes  |
+| Revisión humana          | Escala mal: la IA genera código más rápido de lo que un humano puede auditarlo     |
+
+debt-radar: cero dependencias de runtime, un binario `npx`, hallazgos con remedio concreto y esfuerzo, gate de deuda nueva por PR, tendencia histórica y reglas conscientes del agente que generó el código.
+
+## Contribuir
+
+Las contribuciones son bienvenidas: más reglas, más plugins AST por lenguaje (Go, Java, Ruby…), i18n de los informes. Lee `AGENTS.md` (convenciones), `docs/adr/` (decisiones) y respeta las reglas de arquitectura que el propio CI verifica. El repo se audita a sí mismo en cada PR con presupuesto de deuda 0/0/0/0.
 
 ## Arquitectura
 
