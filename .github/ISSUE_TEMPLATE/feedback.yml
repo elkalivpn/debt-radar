@@ -1,0 +1,57 @@
+name: "💬 Opinión / Feedback"
+description: "Cuéntanos tu experiencia usando debt-radar: qué te pareció, qué te faltó y qué mejoraríamos"
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por probar debt-radar! Tu opinión define el roadmap de la próxima versión.
+        No hace falta rellenar todo: lo importante es qué sentiste al usarlo.
+
+  - type: dropdown
+    id: impresion-general
+    attributes:
+      label: "¿Qué te pareció la herramienta en general?"
+      options:
+        - "⭐ Me resultó muy útil"
+        - "👍 Útil, con matices"
+        - "😐 Neutral / todavía en evaluación"
+        - "👎 No me encajó"
+    validations:
+      required: true
+
+  - type: textarea
+    id: lo-bueno
+    attributes:
+      label: "¿Qué te gustó más?"
+      description: "Una regla, el informe, la integración en CI, el hecho de que no tenga dependencias…"
+    validations:
+      required: false
+
+  - type: textarea
+    id: lo-mejorable
+    attributes:
+      label: "¿Qué te faltó o qué mejorarías?"
+      description: "Reglas nuevas, formatos de salida, idiomas soportados, velocidad…"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: lenguaje-proyecto
+    attributes:
+      label: "Lenguaje principal del proyecto que analizaste"
+      options:
+        - "TypeScript / JavaScript"
+        - "Python"
+        - "Varios lenguajes"
+        - "Otro (indícalo abajo)"
+    validations:
+      required: false
+
+  - type: textarea
+    id: contexto
+    attributes:
+      label: "Contexto adicional (opcional)"
+      description: "Tamaño del proyecto, si lo usaste local o en CI, versión de Node, sistema operativo…"
+    validations:
+      required: false

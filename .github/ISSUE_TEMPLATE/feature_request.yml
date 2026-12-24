@@ -1,0 +1,26 @@
+name: "🚀 Propuesta de mejora"
+description: "Sugiere una regla nueva, formato de salida o cualquier mejora de debt-radar"
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: "¿Qué problema quieres resolver?"
+      description: "Describe la situación real de deuda técnica que hoy debt-radar no detecta o detecta mal."
+    validations:
+      required: true
+
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: "Propuesta"
+      description: "Cómo imaginas la solución (regla nueva, flag, formato de informe…)."
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternativa
+    attributes:
+      label: "Alternativas consideradas (opcional)"
+    validations:
+      required: false

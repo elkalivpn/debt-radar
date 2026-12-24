@@ -196,6 +196,16 @@ No necesitas mantener el workflow del gate: usa la acción del Marketplace:
 
 debt-radar: cero dependencias de runtime, un binario `npx`, hallazgos con remedio concreto y esfuerzo, gate de deuda nueva por PR, tendencia histórica y reglas conscientes del agente que generó el código.
 
+## Comunidad y feedback
+
+Tu opinión define el roadmap de la próxima versión. Elige el canal que prefieras:
+
+- 💬 **Opinión general, ideas y casos de uso**: [Discussions → Ideas](https://github.com/elkalivpn/debt-radar/discussions/categories/ideas)
+- 🐛 **Bugs**: [plantilla de bug](https://github.com/elkalivpn/debt-radar/issues/new?template=bug_report.yml)
+- 🚀 **Propuestas de mejora**: [plantilla de feature request](https://github.com/elkalivpn/debt-radar/issues/new?template=feature_request.yml)
+
+La CLI también te lo recuerda al terminar cada análisis, con los enlaces directos.
+
 ## Contribuir
 
 Las contribuciones son bienvenidas: más reglas, más plugins AST por lenguaje (Go, Java, Ruby…), i18n de los informes. Lee `AGENTS.md` (convenciones), `docs/adr/` (decisiones) y respeta las reglas de arquitectura que el propio CI verifica. El repo se audita a sí mismo en cada PR con presupuesto de deuda 0/0/0/0.

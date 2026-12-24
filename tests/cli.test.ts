@@ -46,6 +46,8 @@ describe("run", () => {
     expect(await readFile(`${out}/debt-register.md`, "utf8")).toContain("Resumen Ejecutivo");
     expect(await readFile(`${out}/debt-register.json`, "utf8")).toContain("findings");
     expect(chunks.join("")).toContain("Riesgo");
+    expect(chunks.join("")).toContain("discussions/categories/ideas");
+    expect(chunks.join("")).toContain("debt-radar/issues");
   });
 
   it("falla con --fail-on critical si hay hallazgos críticos", async () => {

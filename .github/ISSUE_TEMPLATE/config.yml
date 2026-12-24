@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Opinión general, ideas y casos de uso
+    url: https://github.com/elkalivpn/debt-radar/discussions/categories/ideas
+    about: Comparte tu experiencia con debt-radar sin necesidad de una plantilla formal.
+  - name: ❓ Dudas de uso
+    url: https://github.com/elkalivpn/debt-radar/discussions/categories/q-a
+    about: Preguntas sobre cómo usar debt-radar, configuración o integración en CI.

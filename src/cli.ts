@@ -18,6 +18,10 @@ import { renderJson } from "./render/json.js";
 import { renderMarkdown, riskLevel } from "./render/markdown.js";
 import { renderTrend } from "./render/trend.js";
 
+export const FEEDBACK_NOTE =
+  "¿Te resultó útil debt-radar? Cuéntanos: https://github.com/elkalivpn/debt-radar/discussions/categories/ideas\n" +
+  "Bugs e ideas de mejora: https://github.com/elkalivpn/debt-radar/issues\n";
+
 export interface AnalyzeOptions {
   target: string;
   out: string | null;
@@ -226,6 +230,7 @@ export async function run(argv: string[], stdout = process.stdout): Promise<numb
       `${totals.medium} medios, ${totals.low} bajos\n` +
       `Informe: ${mdPath}\nJSON: ${jsonPath}\n`,
   );
+  stdout.write(FEEDBACK_NOTE);
   if (failOn && hasFindingAtLeast(register.findings, failOn)) return 1;
   return 0;
 }

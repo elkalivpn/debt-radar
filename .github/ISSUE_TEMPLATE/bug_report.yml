@@ -1,0 +1,44 @@
+name: "🐛 Bug"
+description: "Algo no funciona como debería"
+labels: ["bug"]
+body:
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: "Descripción del problema"
+      description: "Qué pasó y qué esperabas que pasara."
+    validations:
+      required: true
+
+  - type: textarea
+    id: comando
+    attributes:
+      label: "Comando ejecutado"
+      placeholder: "npx debt-radar analyze . --fail-on high"
+    validations:
+      required: true
+
+  - type: textarea
+    id: salida
+    attributes:
+      label: "Salida relevante / error"
+      description: "Pega la salida de la terminal (recorta si es muy larga)."
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: version-node
+    attributes:
+      label: "Versión de Node"
+      placeholder: "v22.11.0 (salida de `node -v`)"
+    validations:
+      required: true
+
+  - type: input
+    id: entorno
+    attributes:
+      label: "Sistema operativo y entorno"
+      placeholder: "macOS 15 / Ubuntu 24.04 en CI (GitHub Actions)…"
+    validations:
+      required: true
